@@ -1,0 +1,2044 @@
+html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>تسيير الستوك AI | Magasinier Pro</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo for clean Arabic & French legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Smooth bottom-sheet animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Hide scrollbars on horizontal filter strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom number input arrows hidden for cleaner mobile keypad */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Pulse ring for AI scanning */
+    @keyframes scanPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-scan {
+      animation: scanPulse 1.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start pb-24 select-none">
+
+  <!-- Main Mobile Container (Centered on desktop, full width on mobile) -->
+  <div class="w-full max-w-md min-h-screen bg-slate-100 shadow-xl flex flex-col relative">
+
+    <!-- Top Dark Navy Header -->
+    <header class="bg-slate-900 text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-md sticky top-0 z-30">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+            <!-- Warehouse Box SVG Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold leading-tight tracking-tight flex items-center gap-1.5">
+              <span>تسيير الستوك</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 rounded-md">AI</span>
+            </h1>
+            <p class="text-xs text-slate-400 font-semibold">AI Magasinier • Offline & Vision</p>
+          </div>
+        </div>
+
+        <!-- Header Action Buttons: AI Settings & Data Tools -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="openSettingsModal()" aria-label="إعدادات الذكاء الاصطناعي" class="min-h-[42px] w-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition flex items-center justify-center border border-slate-700 text-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <button onclick="openToolsModal()" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition flex items-center gap-1.5 border border-slate-700 text-xs font-bold text-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-3 gap-2">
+        <!-- Total Products -->
+        <button onclick="setFilter('all'); switchTab('inventory');" class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-2.5 text-right active:scale-95 transition">
+          <div class="text-[11px] text-slate-400 font-semibold">عدد الأصناف</div>
+          <div id="kpi-total-items" class="text-xl font-extrabold text-white mt-0.5">0</div>
+        </button>
+
+        <!-- Total Units -->
+        <button onclick="setFilter('all'); switchTab('inventory');" class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-2.5 text-right active:scale-95 transition">
+          <div class="text-[11px] text-slate-400 font-semibold">مجموع الكمية</div>
+          <div id="kpi-total-qty" class="text-xl font-extrabold text-emerald-400 mt-0.5">0</div>
+        </button>
+
+        <!-- Low Stock Alert -->
+        <button id="kpi-alert-card" onclick="setFilter('low'); switchTab('inventory');" class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-2.5 text-right active:scale-95 transition">
+          <div class="text-[11px] text-slate-400 font-semibold flex items-center justify-between">
+            <span>تنبيه النقص</span>
+            <span id="kpi-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          </div>
+          <div id="kpi-low-stock" class="text-xl font-extrabold text-slate-200 mt-0.5">0</div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="flex-1 px-4 pt-4">
+
+      <!-- ==================== TAB 1: INVENTORY (الستوك) ==================== -->
+      <section id="view-inventory" class="space-y-3">
+
+        <!-- Demo Data Clear Banner (Shown only when sample data is active) -->
+        <div id="demo-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+          <div class="text-xs text-amber-900 leading-snug">
+            <span class="font-extrabold block">هادي غير أمثلة للتجربة 💡</span>
+            <span>مسحهم باش تبدا تدخل سلعتك نيشان.</span>
+          </div>
+          <button onclick="requestClearDemo()" class="shrink-0 min-h-[42px] px-3 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs rounded-xl shadow-sm transition">
+            مسح الأمثلة والبدء من الصفر
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <input
+            type="text"
+            id="search-input"
+            oninput="renderInventory()"
+            placeholder="قلب بسمية السلعة، Réf، أو البلاصة..."
+            class="w-full h-12 pr-11 pl-10 rounded-2xl bg-white border border-slate-200 text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 shadow-sm"
+          >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute left-2.5 top-2.5 w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold">
+            ✕
+          </button>
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button id="chip-all" onclick="setFilter('all')" class="min-h-[40px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-slate-900 text-white shadow-sm">
+            الكل (<span id="count-all">0</span>)
+          </button>
+          <button id="chip-low" onclick="setFilter('low')" class="min-h-[40px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-slate-700 border border-slate-200">
+            قرب يسالي ⚠️ (<span id="count-low">0</span>)
+          </button>
+          <button id="chip-out" onclick="setFilter('out')" class="min-h-[40px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-slate-700 border border-slate-200">
+            سالي ❌ (<span id="count-out">0</span>)
+          </button>
+          <button onclick="openAddForm()" class="min-h-[40px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-emerald-600 text-white shadow-sm flex items-center gap-1">
+            <span>+ سلعة جديدة</span>
+          </button>
+        </div>
+
+        <!-- Product Cards List -->
+        <div id="product-list" class="space-y-3 pb-6">
+          <!-- Cards rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: AI INVOICE SCANNER (سكان الفاكتورة AI) ==================== -->
+      <section id="view-scanner" class="hidden space-y-4 pb-6">
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-4 shadow-md border border-slate-700 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl shrink-0">
+              📸
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold">سكان الفاكتورة أو Bon de Livraison</h2>
+              <p class="text-xs text-slate-300 leading-relaxed">صور الفاكتورة أو اختارها من التليفون، والـ AI غادي يقرا السلعة والكميات أوتوماتيكياً.</p>
+            </div>
+          </div>
+
+          <!-- Camera & Gallery Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <label class="min-h-[54px] rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-extrabold text-xs flex flex-col items-center justify-center gap-1 cursor-pointer shadow-sm transition">
+              <span class="text-lg">📷</span>
+              <span>تصوير بالكاميرا</span>
+              <input type="file" accept="image/*" capture="environment" onchange="handleInvoiceImage(event)" class="hidden">
+            </label>
+
+            <label class="min-h-[54px] rounded-2xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-extrabold text-xs flex flex-col items-center justify-center gap-1 cursor-pointer border border-slate-600 transition">
+              <span class="text-lg">🖼️</span>
+              <span>اختيار صورة (Galerie)</span>
+              <input type="file" accept="image/*" onchange="handleInvoiceImage(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <!-- Image Preview & Scanning State -->
+        <div id="scanner-preview-box" class="hidden bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-900 max-h-56 flex items-center justify-center">
+            <img id="scanner-img-preview" src="" alt="صورة الفاكتورة" class="max-h-56 w-auto object-contain">
+            <div id="scanner-loading-overlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-xs flex flex-col items-center justify-center text-white p-4 text-center">
+              <div class="w-10 h-10 border-4 border-indigo-400 border-t-transparent rounded-full animate-spin mb-2"></div>
+              <p class="text-sm font-extrabold animate-scan">الـ AI كيحلل الفاكتورة...</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">كيستخرج السميات والكميات</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="resetScanner()" class="min-h-[42px] px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+              مسح الصورة
+            </button>
+            <button type="button" id="re-analyze-btn" onclick="analyzeCurrentInvoice()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 text-white font-extrabold text-xs shadow-sm">
+              إعادة التحليل بالـ AI 🔄
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Extracted Confirmation Card (Shared container for Scanner) -->
+        <div id="scanner-result-container"></div>
+      </section>
+
+      <!-- ==================== TAB 3: AI ASSISTANT CHAT & COMMANDS (مساعد AI) ==================== -->
+      <section id="view-ai-chat" class="hidden space-y-3 pb-6">
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-extrabold text-sm">🤖</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">مساعد المكازيني الذكي</h2>
+                <p class="text-[11px] text-slate-500 font-semibold">هضر معاه بالدارجة أو الفرنسية باش يدخل أو يخرج السلعة</p>
+              </div>
+            </div>
+            <button onclick="clearAIChat()" class="text-[11px] font-bold text-slate-400 hover:text-slate-700">مسح</button>
+          </div>
+
+          <!-- Quick Example Prompts -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" onclick="sendQuickAICommand('دخل 20 خنشة دقيق ممتاز 25kg')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap">
+              + دخل 20 خنشة دقيق
+            </button>
+            <button type="button" onclick="sendQuickAICommand('خرج 3 كرطونات زيت المائدة للكليان')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap">
+              - خرج 3 كرطونات زيت
+            </button>
+            <button type="button" onclick="sendQuickAICommand('شنو السلعة اللي قربات تسالي أو سالات؟')" class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold whitespace-nowrap">
+              ⚠️ تقرير النواقص
+            </button>
+          </div>
+
+          <!-- Chat Messages Feed -->
+          <div id="ai-chat-feed" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-0.5">
+            <div class="bg-slate-100 rounded-2xl rounded-tr-none p-3 text-xs text-slate-800 font-semibold leading-relaxed">
+              سلام! أنا المساعد ديالك فـ الماكازا. كتب ليا شنو دخل أو خرج (مثلاً: <span class="text-indigo-700 font-extrabold">"دخل 15 خنشة دقيق و خرج 2 زيت"</span>) ولا سولني على الستوك.
+            </div>
+          </div>
+
+          <!-- AI Parsed Proposal Card inside Chat -->
+          <div id="chat-result-container"></div>
+
+          <!-- Command Input Box -->
+          <form onsubmit="handleAIChatSubmit(event)" class="flex items-center gap-2 pt-1">
+            <input
+              type="text"
+              id="ai-chat-input"
+              placeholder="كتب أمرك هنا بالدارجة أو الفرنسية..."
+              class="flex-1 h-12 px-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white"
+            >
+            <button type="submit" id="ai-chat-send-btn" class="w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center shadow-sm shrink-0 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: MOVEMENT HISTORY (سجل الحركات) ==================== -->
+      <section id="view-history" class="hidden space-y-3 pb-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-800">سجل الداخل والخارج (Journal)</h2>
+          <span id="history-count-badge" class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">0 حركة</span>
+        </div>
+
+        <!-- History Filter Chips -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="hchip-all" onclick="setHistoryFilter('all')" class="min-h-[42px] rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">
+            الكل
+          </button>
+          <button id="hchip-in" onclick="setHistoryFilter('in')" class="min-h-[42px] rounded-xl text-xs font-extrabold bg-white text-emerald-700 border border-slate-200 transition">
+            دخول (Entrée)
+          </button>
+          <button id="hchip-out" onclick="setHistoryFilter('out')" class="min-h-[42px] rounded-xl text-xs font-extrabold bg-white text-rose-700 border border-slate-200 transition">
+            خروج (Sortie)
+          </button>
+        </div>
+
+        <!-- History List -->
+        <div id="history-list" class="space-y-2.5">
+          <!-- History items rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: ADD / EDIT PRODUCT (إضافة / تعديل سلعة) ==================== -->
+      <section id="view-form" class="hidden pb-6">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 id="form-title" class="text-base font-extrabold text-slate-900">إضافة سلعة جديدة للستوك</h2>
+            <button type="button" onclick="cancelForm()" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">
+              إلغاء
+            </button>
+          </div>
+
+          <form id="product-form" onsubmit="handleSaveProduct(event)" class="space-y-3.5">
+            <input type="hidden" id="edit-product-id" value="">
+
+            <!-- Product Name -->
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">سمية السلعة (Désignation) <span class="text-rose-500">*</span></label>
+              <input type="text" id="prod-name" required placeholder="مثال: دقيق ممتاز 25kg أو زيت المائدة" class="w-full h-12 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white">
+            </div>
+
+            <!-- Reference & Unit (2 Columns) -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">المرجع (Réf / Code)</label>
+                <input type="text" id="prod-ref" placeholder="مثال: FAR-25" class="w-full h-12 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">الوحدة (Unité)</label>
+                <select id="prod-unit" class="w-full h-12 px-3 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white">
+                  <option value="خنشة (Sac)">خنشة (Sac)</option>
+                  <option value="كرطونة (Carton)">كرطونة (Carton)</option>
+                  <option value="باليت (Palette)">باليت (Palette)</option>
+                  <option value="بياسة (Unité)">بياسة (Unité)</option>
+                  <option value="كيلو (Kg)">كيلو (Kg)</option>
+                  <option value="لتر (Litre)">لتر (Litre)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Initial Quantity & Stock Min (2 Columns) -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">الكمية الحالية (Stock)</label>
+                <input type="number" id="prod-qty" min="0" step="any" value="0" required class="w-full h-12 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-base font-extrabold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">حد التنبيه (Stock Min)</label>
+                <input type="number" id="prod-min" min="0" step="any" value="5" required class="w-full h-12 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-base font-extrabold text-amber-700 focus:outline-none focus:border-slate-900 focus:bg-white">
+              </div>
+            </div>
+
+            <!-- Warehouse Location -->
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">البلاصة فـ الماكازا (Emplacement)</label>
+              <input type="text" id="prod-loc" placeholder="مثال: صف A - باليت 2" class="w-full h-12 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white">
+            </div>
+
+            <!-- DLC Expiry Date -->
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">تاريخ الصلاحية (DLC - اختياري لـ FIFO)</label>
+              <input type="date" id="prod-dlc" class="w-full h-12 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900 focus:bg-white">
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full min-h-[52px] mt-2 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-extrabold text-base shadow-md transition flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="form-submit-text">حفظ السلعة فـ الستوك</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (4 Main Tabs) -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-30 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
+      <button id="nav-inventory" onclick="switchTab('inventory')" class="flex-1 min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-900 bg-slate-100 font-extrabold transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+        </svg>
+        <span class="text-[11px]">الستوك</span>
+      </button>
+
+      <button id="nav-scanner" onclick="switchTab('scanner')" class="flex-1 min-h-[50px] mx-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-[11px]">سكان AI</span>
+      </button>
+
+      <button id="nav-ai-chat" onclick="switchTab('ai-chat')" class="flex-1 min-h-[50px] ml-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+        </svg>
+        <span class="text-[11px]">مساعد AI</span>
+      </button>
+
+      <button id="nav-history" onclick="switchTab('history')" class="flex-1 min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[11px]">السجل</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL 1: FAST ENTRÉE / SORTIE BOTTOM SHEET ==================== -->
+    <div id="movement-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl p-5 shadow-2xl animate-slide-up space-y-4">
+        <!-- Modal Header -->
+        <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span id="mv-badge" class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg mb-1">دخول للستوك (Entrée)</span>
+            <h3 id="mv-product-name" class="text-base font-extrabold text-slate-900">سمية السلعة</h3>
+            <p id="mv-current-info" class="text-xs text-slate-500 font-semibold mt-0.5">الستوك الحالي: 0</p>
+          </div>
+          <button onclick="closeMovementModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-lg">
+            ✕
+          </button>
+        </div>
+
+        <!-- Quick Increment Buttons -->
+        <div>
+          <span class="block text-xs font-bold text-slate-500 mb-2">زيادة سريعة بـ لمسة وحدة:</span>
+          <div class="grid grid-cols-5 gap-2">
+            <button type="button" onclick="addQuickQty(1)" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-extrabold text-sm text-slate-800 border border-slate-200">+1</button>
+            <button type="button" onclick="addQuickQty(5)" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-extrabold text-sm text-slate-800 border border-slate-200">+5</button>
+            <button type="button" onclick="addQuickQty(10)" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-extrabold text-sm text-slate-800 border border-slate-200">+10</button>
+            <button type="button" onclick="addQuickQty(20)" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-extrabold text-sm text-slate-800 border border-slate-200">+20</button>
+            <button type="button" onclick="addQuickQty(50)" class="min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-extrabold text-sm text-slate-800 border border-slate-200">+50</button>
+          </div>
+        </div>
+
+        <!-- Quantity Input & Instant Preview -->
+        <div class="grid grid-cols-2 gap-3 items-center bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-600 mb-1">الكمية (Quantité)</label>
+            <input type="number" id="mv-qty-input" min="0.01" step="any" value="1" oninput="updateMovementPreview()" class="w-full h-12 px-3 rounded-xl bg-white border-2 border-slate-300 text-xl font-extrabold text-center text-slate-900 focus:outline-none focus:border-slate-900">
+          </div>
+          <div class="text-center">
+            <span class="block text-xs font-bold text-slate-500">الستوك الجديد غيولي:</span>
+            <div id="mv-new-balance" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Warning if Sortie exceeds stock -->
+        <div id="mv-warning" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center">
+          ⚠️ الكمية اللي باغي تخرج كبر من الستوك اللي كاين!
+        </div>
+
+        <!-- Note Input with Quick Tags -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">ملاحظة (فورنسيور / كليان / شحن)</label>
+          <input type="text" id="mv-note-input" placeholder="مثال: سلعة جديدة، كوموند كليان، شارج كاميو..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900">
+          <div class="flex gap-1.5 mt-2 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="setQuickNote('سلعة جديدة (Fournisseur)')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-600 whitespace-nowrap">+ فورنسيور</button>
+            <button type="button" onclick="setQuickNote('خروج للكليان (Client)')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-600 whitespace-nowrap">- كليان</button>
+            <button type="button" onclick="setQuickNote('تالف / ضايع (Casse)')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold text-slate-600 whitespace-nowrap">- ضايع</button>
+          </div>
+        </div>
+
+        <!-- Confirm Action Button -->
+        <button id="mv-confirm-btn" onclick="confirmMovement()" class="w-full min-h-[52px] rounded-2xl bg-emerald-600 text-white font-extrabold text-base shadow-md active:scale-[0.98] transition">
+          تأكيد العملية
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: EXCEL EXPORT & BACKUP TOOLS ==================== -->
+    <div id="tools-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl p-5 shadow-2xl animate-slide-up space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">تصدير Excel وحفظ البيانات</h3>
+            <p class="text-xs text-slate-500 font-semibold">حافظ على حسابات الماكازا ديالك</p>
+          </div>
+          <button onclick="closeToolsModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-lg">
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Export Stock CSV -->
+          <button onclick="exportStockCSV()" class="w-full min-h-[52px] px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-sm flex items-center justify-between shadow-sm transition">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">📊</span>
+              <div class="text-right">
+                <div>تحميل لائحة الستوك (Excel)</div>
+                <div class="text-[11px] text-emerald-100 font-normal">فيشي CSV كيتحل نيشان فـ Excel</div>
+              </div>
+            </div>
+            <span>⬇️</span>
+          </button>
+
+          <!-- Export History CSV -->
+          <button onclick="exportHistoryCSV()" class="w-full min-h-[52px] px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-extrabold text-sm flex items-center justify-between shadow-sm transition">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">📋</span>
+              <div class="text-right">
+                <div>تحميل سجل الحركات (Excel)</div>
+                <div class="text-[11px] text-slate-300 font-normal">كاع الداخل والخارج بالتاريخ والوقت</div>
+              </div>
+            </div>
+            <span>⬇️</span>
+          </button>
+
+          <!-- JSON Full Backup -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <button onclick="downloadJSONBackup()" class="min-h-[48px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-slate-200">
+              <span>💾</span>
+              <span>نسخة احتياطية (Backup)</span>
+            </button>
+
+            <label class="min-h-[48px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-1.5 border border-slate-200 cursor-pointer">
+              <span>📂</span>
+              <span>استرجاع نسخة (Restore)</span>
+              <input type="file" id="restore-file-input" accept=".json" onchange="restoreJSONBackup(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: AI SETTINGS (API KEY FOR STANDALONE MOBILE USE) ==================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end justify-center">
+      <div class="w-full max-w-md bg-white rounded-t-3xl p-5 shadow-2xl animate-slide-up space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">إعدادات الذكاء الاصطناعي (AI)</h3>
+            <p class="text-xs text-slate-500 font-semibold">باش يخدم السكان والمساعد فـ تليفونك بوحدو</p>
+          </div>
+          <button onclick="closeSettingsModal()" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-lg">
+            ✕
+          </button>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs text-indigo-900 space-y-1 leading-relaxed">
+          <p class="font-extrabold">💡 كيفاش تخدم AI فـ تليفونك خارج هاد المنصة؟</p>
+          <p>إلا حملتي هاد الملف وفتحتيه فـ تليفونك، دخل مفتاح مجاني من <strong>Google AI Studio (Gemini)</strong> أو <strong>OpenRouter</strong> لتحت:</p>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">مزود الخدمة (Provider)</label>
+            <select id="ai-provider-select" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900">
+              <option value="gemini">Google Gemini (موصى به للصور والفاكتورات)</option>
+              <option value="openrouter">OpenRouter API</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">مفتاح API Key (اختياري هنا / ضروري فـ التليفون)</label>
+            <input type="password" id="ai-custom-key" placeholder="AIzaSy... أو sk-or-v1-..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono text-slate-900 focus:outline-none focus:border-indigo-600">
+          </div>
+
+          <button onclick="saveAISettings()" class="w-full min-h-[48px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm transition">
+            حفظ الإعدادات ✅
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: CUSTOM CONFIRMATION DIALOG (No alert/confirm) ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-2xl">
+          ⚠️
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">تأكيد العملية</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 font-semibold mt-1 leading-relaxed">واش متأكد؟</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeConfirmModal()" class="min-h-[46px] rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm">
+            إلغاء
+          </button>
+          <button id="confirm-yes-btn" class="min-h-[46px] rounded-xl bg-rose-600 text-white font-extrabold text-sm shadow-sm">
+            نعم، متأكد
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-extrabold flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap border border-slate-700">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">تم الحفظ بنجاح</span>
+    </div>
+
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE KEYS ====================
+    const STORAGE_KEYS = {
+      PRODUCTS: 'magasinier_stock_products_v1',
+      HISTORY: 'magasinier_stock_history_v1',
+      DEMO_FLAG: 'magasinier_stock_is_demo_v1',
+      AI_PROVIDER: 'magasinier_ai_provider_v1',
+      AI_KEY: 'magasinier_ai_key_v1'
+    };
+
+    let products = [];
+    let historyLog = [];
+    let isDemoActive = false;
+
+    // UI State
+    let currentTab = 'inventory';
+    let currentFilter = 'all';
+    let currentHistoryFilter = 'all';
+    let activeMovement = { productId: null, type: 'in' };
+    let pendingConfirmAction = null;
+
+    // AI Scanner & Proposal State
+    let currentInvoiceBase64 = null;
+    let currentInvoiceMime = 'image/jpeg';
+    let pendingAIProposal = null; // { target: 'scanner'|'chat', items: [...] }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDataFromStorage();
+      renderAll();
+    });
+
+    function loadDataFromStorage() {
+      try {
+        const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        const demoFlag = localStorage.getItem(STORAGE_KEYS.DEMO_FLAG);
+
+        if (savedProducts === null) {
+          // First-time launch: seed 3 realistic Moroccan warehouse items
+          seedSampleData();
+        } else {
+          products = JSON.parse(savedProducts) || [];
+          historyLog = JSON.parse(savedHistory) || [];
+          isDemoActive = demoFlag === 'true';
+        }
+      } catch (e) {
+        console.error('Error reading localStorage:', e);
+        products = [];
+        historyLog = [];
+      }
+    }
+
+    function saveDataToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyLog));
+        localStorage.setItem(STORAGE_KEYS.DEMO_FLAG, isDemoActive ? 'true' : 'false');
+      } catch (e) {
+        showToast('وقع مشكل فـ الحفظ فـ التليفون', '⚠️');
+      }
+    }
+
+    function seedSampleData() {
+      const today = new Date();
+      const soonDate = new Date(today.getTime() + 18 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // +18 days (FIFO alert)
+      const farDate = new Date(today.getTime() + 140 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+      products = [
+        {
+          id: 'demo-1',
+          name: 'دقيق ممتاز 25kg (Farine Luxe)',
+          ref: 'FAR-25',
+          unit: 'خنشة (Sac)',
+          qty: 42,
+          min: 15,
+          loc: 'صف A - باليت 1',
+          dlc: farDate
+        },
+        {
+          id: 'demo-2',
+          name: 'زيت المائدة 5 لتر (كارتونة x4)',
+          ref: 'HUI-05',
+          unit: 'كرطونة (Carton)',
+          qty: 4,
+          min: 10,
+          loc: 'صف B - باليت 3',
+          dlc: soonDate
+        },
+        {
+          id: 'demo-3',
+          name: 'سكر قالب 2kg (كارتونة x12)',
+          ref: 'SUC-02',
+          unit: 'كرطونة (Carton)',
+          qty: 0,
+          min: 8,
+          loc: 'صف A - باليت 4',
+          dlc: ''
+        }
+      ];
+
+      historyLog = [
+        {
+          id: 'mov-1',
+          productId: 'demo-1',
+          productName: 'دقيق ممتاز 25kg (Farine Luxe)',
+          unit: 'خنشة (Sac)',
+          type: 'in',
+          delta: 50,
+          afterQty: 50,
+          note: 'سلعة جديدة (Fournisseur)',
+          timestamp: new Date(today.getTime() - 3600000 * 5).toISOString()
+        },
+        {
+          id: 'mov-2',
+          productId: 'demo-1',
+          productName: 'دقيق ممتاز 25kg (Farine Luxe)',
+          unit: 'خنشة (Sac)',
+          type: 'out',
+          delta: 8,
+          afterQty: 42,
+          note: 'خروج للكليان (Client)',
+          timestamp: new Date(today.getTime() - 3600000 * 2).toISOString()
+        }
+      ];
+
+      isDemoActive = true;
+      saveDataToStorage();
+    }
+
+    function requestClearDemo() {
+      openConfirmModal(
+        'مسح الأمثلة والبدء من الصفر',
+        'غادي يتمسحو هاد 3 أمثلة والسجل ديالهم باش تبدا تدخل سلعتك الحقيقية. واش متأكد؟',
+        () => {
+          products = [];
+          historyLog = [];
+          isDemoActive = false;
+          saveDataToStorage();
+          renderAll();
+          showToast('تم مسح الأمثلة! دابا تقدر تزيد سلعتك', '🧹');
+        }
+      );
+    }
+
+    // ==================== NAVIGATION & TABS ====================
+    function switchTab(tabName) {
+      currentTab = tabName;
+
+      document.getElementById('view-inventory').classList.toggle('hidden', tabName !== 'inventory');
+      document.getElementById('view-scanner').classList.toggle('hidden', tabName !== 'scanner');
+      document.getElementById('view-ai-chat').classList.toggle('hidden', tabName !== 'ai-chat');
+      document.getElementById('view-history').classList.toggle('hidden', tabName !== 'history');
+      document.getElementById('view-form').classList.toggle('hidden', tabName !== 'form');
+
+      // Update Bottom Nav styling
+      const tabs = ['inventory', 'scanner', 'ai-chat', 'history'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`nav-${t}`);
+        if (!el) return;
+        const marginClass = t === 'scanner' ? 'mx-1' : (t === 'ai-chat' ? 'ml-1' : '');
+        if (t === tabName) {
+          el.className = `flex-1 min-h-[50px] ${marginClass} rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-900 bg-slate-100 font-extrabold transition`;
+        } else {
+          el.className = `flex-1 min-h-[50px] ${marginClass} rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold transition`;
+        }
+      });
+
+      if (tabName === 'inventory') renderInventory();
+      if (tabName === 'history') renderHistory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAddForm() {
+      document.getElementById('edit-product-id').value = '';
+      document.getElementById('product-form').reset();
+      document.getElementById('prod-qty').value = 0;
+      document.getElementById('prod-min').value = 5;
+      document.getElementById('form-title').textContent = 'إضافة سلعة جديدة للستوك';
+      document.getElementById('form-submit-text').textContent = 'حفظ السلعة فـ الستوك';
+      switchTab('form');
+    }
+
+    function openEditForm(productId) {
+      const p = products.find(item => item.id === productId);
+      if (!p) return;
+
+      document.getElementById('edit-product-id').value = p.id;
+      document.getElementById('prod-name').value = p.name;
+      document.getElementById('prod-ref').value = p.ref || '';
+      document.getElementById('prod-unit').value = p.unit || 'خنشة (Sac)';
+      document.getElementById('prod-qty').value = p.qty;
+      document.getElementById('prod-min').value = p.min;
+      document.getElementById('prod-loc').value = p.loc || '';
+      document.getElementById('prod-dlc').value = p.dlc || '';
+
+      document.getElementById('form-title').textContent = 'تعديل معلومات السلعة';
+      document.getElementById('form-submit-text').textContent = 'حفظ التعديلات';
+      switchTab('form');
+    }
+
+    function cancelForm() {
+      switchTab('inventory');
+    }
+
+    // ==================== ADD / EDIT / DELETE PRODUCT ====================
+    function handleSaveProduct(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('edit-product-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const ref = document.getElementById('prod-ref').value.trim();
+      const unit = document.getElementById('prod-unit').value;
+      const qty = Math.max(0, parseFloat(document.getElementById('prod-qty').value) || 0);
+      const min = Math.max(0, parseFloat(document.getElementById('prod-min').value) || 0);
+      const loc = document.getElementById('prod-loc').value.trim();
+      const dlc = document.getElementById('prod-dlc').value;
+
+      if (!name) return;
+
+      if (editId) {
+        // Update existing product
+        const idx = products.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          const oldQty = products[idx].qty;
+          products[idx] = { ...products[idx], name, ref, unit, qty, min, loc, dlc };
+
+          // Log adjustment if quantity was manually edited
+          if (qty !== oldQty) {
+            const diff = qty - oldQty;
+            historyLog.unshift({
+              id: 'mov-' + Date.now(),
+              productId: editId,
+              productName: name,
+              unit: unit,
+              type: diff > 0 ? 'in' : 'out',
+              delta: Math.abs(diff),
+              afterQty: qty,
+              note: 'تعديل يدوي فـ الجرد (Inventaire)',
+              timestamp: new Date().toISOString()
+            });
+          }
+          showToast('تم تعديل السلعة بنجاح', '✅');
+        }
+      } else {
+        // Create new product
+        const newId = 'prod-' + Date.now();
+        products.unshift({
+          id: newId,
+          name,
+          ref,
+          unit,
+          qty,
+          min,
+          loc,
+          dlc
+        });
+
+        if (qty > 0) {
+          historyLog.unshift({
+            id: 'mov-' + Date.now(),
+            productId: newId,
+            productName: name,
+            unit: unit,
+            type: 'in',
+            delta: qty,
+            afterQty: qty,
+            note: 'ستوك أولي (Stock Initial)',
+            timestamp: new Date().toISOString()
+          });
+        }
+        showToast('تزادت السلعة للستوك', '✅');
+      }
+
+      saveDataToStorage();
+      renderAll();
+      switchTab('inventory');
+    }
+
+    function requestDeleteProduct(productId) {
+      const p = products.find(item => item.id === productId);
+      if (!p) return;
+
+      openConfirmModal(
+        'حذف السلعة من الستوك',
+        `واش متأكد باغي تمسح "${p.name}" بصفة نهائية؟`,
+        () => {
+          products = products.filter(item => item.id !== productId);
+          saveDataToStorage();
+          renderAll();
+          showToast('تم حذف السلعة', '🗑️');
+        }
+      );
+    }
+
+    // ==================== FAST ENTRÉE / SORTIE MODAL ====================
+    function openMovementModal(productId, type) {
+      const p = products.find(item => item.id === productId);
+      if (!p) return;
+
+      activeMovement = { productId, type };
+
+      const badge = document.getElementById('mv-badge');
+      const confirmBtn = document.getElementById('mv-confirm-btn');
+
+      if (type === 'in') {
+        badge.textContent = '+ دخول للستوك (Entrée)';
+        badge.className = 'inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg mb-1 bg-emerald-100 text-emerald-800';
+        confirmBtn.className = 'w-full min-h-[52px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-md active:scale-[0.98] transition';
+        confirmBtn.textContent = 'تأكيد الدخول (+ Entrée)';
+      } else {
+        badge.textContent = '- خروج من الستوك (Sortie)';
+        badge.className = 'inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg mb-1 bg-rose-100 text-rose-800';
+        confirmBtn.className = 'w-full min-h-[52px] rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-base shadow-md active:scale-[0.98] transition';
+        confirmBtn.textContent = 'تأكيد الخروج (- Sortie)';
+      }
+
+      document.getElementById('mv-product-name').textContent = p.name;
+      document.getElementById('mv-current-info').textContent = `الستوك الحالي: ${formatNumber(p.qty)} ${p.unit}`;
+      document.getElementById('mv-qty-input').value = 1;
+      document.getElementById('mv-note-input').value = '';
+
+      updateMovementPreview();
+      document.getElementById('movement-modal').classList.remove('hidden');
+    }
+
+    function closeMovementModal() {
+      document.getElementById('movement-modal').classList.add('hidden');
+    }
+
+    function addQuickQty(amount) {
+      const input = document.getElementById('mv-qty-input');
+      const current = parseFloat(input.value) || 0;
+      input.value = current + amount;
+      updateMovementPreview();
+    }
+
+    function setQuickNote(text) {
+      document.getElementById('mv-note-input').value = text;
+    }
+
+    function updateMovementPreview() {
+      const p = products.find(item => item.id === activeMovement.productId);
+      if (!p) return;
+
+      const qtyVal = Math.max(0, parseFloat(document.getElementById('mv-qty-input').value) || 0);
+      const warningEl = document.getElementById('mv-warning');
+      const previewEl = document.getElementById('mv-new-balance');
+
+      let newQty = p.qty;
+      if (activeMovement.type === 'in') {
+        newQty = p.qty + qtyVal;
+        warningEl.classList.add('hidden');
+        previewEl.className = 'text-2xl font-extrabold text-emerald-600 mt-1';
+      } else {
+        newQty = p.qty - qtyVal;
+        if (newQty < 0) {
+          warningEl.classList.remove('hidden');
+          previewEl.className = 'text-2xl font-extrabold text-rose-600 mt-1';
+        } else {
+          warningEl.classList.add('hidden');
+          previewEl.className = 'text-2xl font-extrabold text-slate-900 mt-1';
+        }
+      }
+
+      previewEl.textContent = formatNumber(Math.max(0, newQty));
+    }
+
+    function confirmMovement() {
+      const p = products.find(item => item.id === activeMovement.productId);
+      if (!p) return;
+
+      const qtyVal = parseFloat(document.getElementById('mv-qty-input').value) || 0;
+      if (qtyVal <= 0) {
+        showToast('دخل كمية صحيحة كبر من 0', '⚠️');
+        return;
+      }
+
+      if (activeMovement.type === 'out' && qtyVal > p.qty) {
+        showToast('الكمية كبر من اللي كاينة فـ الستوك!', '❌');
+        return;
+      }
+
+      const note = document.getElementById('mv-note-input').value.trim();
+
+      if (activeMovement.type === 'in') {
+        p.qty = roundNum(p.qty + qtyVal);
+      } else {
+        p.qty = roundNum(p.qty - qtyVal);
+      }
+
+      historyLog.unshift({
+        id: 'mov-' + Date.now(),
+        productId: p.id,
+        productName: p.name,
+        unit: p.unit,
+        type: activeMovement.type,
+        delta: qtyVal,
+        afterQty: p.qty,
+        note: note || (activeMovement.type === 'in' ? 'دخول للستوك' : 'خروج من الستوك'),
+        timestamp: new Date().toISOString()
+      });
+
+      saveDataToStorage();
+      closeMovementModal();
+      renderAll();
+
+      if (activeMovement.type === 'in') {
+        showToast(`تزادت +${formatNumber(qtyVal)} لـ ${p.name}`, '🟢');
+      } else {
+        showToast(`خرجات -${formatNumber(qtyVal)} من ${p.name}`, '🔴');
+      }
+    }
+
+    // ==================== RENDERING INVENTORY & KPIs ====================
+    function renderAll() {
+      updateKPIs();
+      renderInventory();
+      renderHistory();
+      document.getElementById('demo-banner').classList.toggle('hidden', !isDemoActive);
+    }
+
+    function updateKPIs() {
+      const totalItems = products.length;
+      const totalQty = products.reduce((sum, p) => sum + (Number(p.qty) || 0), 0);
+      const lowItems = products.filter(p => p.qty <= p.min).length;
+      const outItems = products.filter(p => p.qty <= 0).length;
+
+      document.getElementById('kpi-total-items').textContent = totalItems;
+      document.getElementById('kpi-total-qty').textContent = formatNumber(totalQty);
+      document.getElementById('kpi-low-stock').textContent = lowItems;
+
+      document.getElementById('count-all').textContent = totalItems;
+      document.getElementById('count-low').textContent = lowItems;
+      document.getElementById('count-out').textContent = outItems;
+
+      const alertCard = document.getElementById('kpi-alert-card');
+      const alertVal = document.getElementById('kpi-low-stock');
+      const alertDot = document.getElementById('kpi-alert-dot');
+
+      if (lowItems > 0) {
+        alertCard.className = 'bg-amber-500/20 border border-amber-400/50 rounded-2xl p-2.5 text-right active:scale-95 transition';
+        alertVal.className = 'text-xl font-extrabold text-amber-400 mt-0.5';
+        alertDot.classList.remove('hidden');
+      } else {
+        alertCard.className = 'bg-slate-800/90 border border-slate-700/80 rounded-2xl p-2.5 text-right active:scale-95 transition';
+        alertVal.className = 'text-xl font-extrabold text-slate-200 mt-0.5';
+        alertDot.classList.add('hidden');
+      }
+    }
+
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      const chips = ['all', 'low', 'out'];
+      chips.forEach(c => {
+        const el = document.getElementById(`chip-${c}`);
+        if (c === filterType) {
+          el.className = 'min-h-[40px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-slate-900 text-white shadow-sm';
+        } else {
+          el.className = 'min-h-[40px] px-4 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-white text-slate-700 border border-slate-200';
+        }
+      });
+      renderInventory();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const searchInput = document.getElementById('search-input');
+      const query = searchInput.value.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', query.length === 0);
+
+      let filtered = products.filter(p => {
+        const matchesQuery =
+          p.name.toLowerCase().includes(query) ||
+          (p.ref && p.ref.toLowerCase().includes(query)) ||
+          (p.loc && p.loc.toLowerCase().includes(query));
+
+        if (!matchesQuery) return false;
+        if (currentFilter === 'low') return p.qty <= p.min;
+        if (currentFilter === 'out') return p.qty <= 0;
+        return true;
+      });
+
+      const listEl = document.getElementById('product-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-2">
+            <div class="text-4xl">📦</div>
+            <h3 class="text-sm font-extrabold text-slate-800">ما كاينة حتى سلعة هنا</h3>
+            <p class="text-xs text-slate-500">ورك على زر "إضافة سلعة" لتحت باش تبدا تعمر الستوك ديالك.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const isOut = p.qty <= 0;
+        const isLow = p.qty > 0 && p.qty <= p.min;
+
+        // Status badge & progress bar color
+        let statusBadge = '';
+        let barColor = 'bg-emerald-500';
+        let qtyColor = 'text-slate-900';
+        let cardBorder = 'border-slate-200';
+
+        if (isOut) {
+          statusBadge = `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[11px] font-extrabold">سالي (Rupture) ❌</span>`;
+          barColor = 'bg-rose-500';
+          qtyColor = 'text-rose-600';
+          cardBorder = 'border-rose-300';
+        } else if (isLow) {
+          statusBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">قرب يسالي ⚠️</span>`;
+          barColor = 'bg-amber-500';
+          qtyColor = 'text-amber-600';
+          cardBorder = 'border-amber-300';
+        } else {
+          statusBadge = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">متوفر ✓</span>`;
+        }
+
+        // Progress percentage relative to (min * 2.5)
+        const targetMax = Math.max(p.min * 2.5, p.qty, 10);
+        const pct = Math.min(100, Math.round((p.qty / targetMax) * 100));
+
+        // DLC / FIFO Check
+        let dlcHtml = '';
+        if (p.dlc) {
+          const daysLeft = getDaysUntil(p.dlc);
+          if (daysLeft < 0) {
+            dlcHtml = `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold">DLC فايتة: ${p.dlc}</span>`;
+          } else if (daysLeft <= 30) {
+            dlcHtml = `<span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px] font-extrabold">FIFO خرجها دغيا (${daysLeft} يوم)</span>`;
+          } else {
+            dlcHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-bold">DLC: ${p.dlc}</span>`;
+          }
+        }
+
+        return `
+          <article class="bg-white rounded-3xl p-4 shadow-sm border ${cardBorder} space-y-3 transition">
+            <!-- Card Top: Name + Edit/Delete -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${p.ref ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold tracking-wide">${escapeHtml(p.ref)}</span>` : ''}
+                  ${statusBadge}
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(p.name)}</h3>
+              </div>
+
+              <!-- Edit & Delete Small Icon Buttons -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditForm('${p.id}')" aria-label="تعديل" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center active:scale-90 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </button>
+                <button onclick="requestDeleteProduct('${p.id}')" aria-label="حذف" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center active:scale-90 transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Location & DLC Badges -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${p.loc ? `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">
+                  📍 ${escapeHtml(p.loc)}
+                </span>
+              ` : ''}
+              ${dlcHtml}
+            </div>
+
+            <!-- Quantity Display & Progress Bar -->
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+              <div class="flex items-baseline justify-between mb-1.5">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-2xl font-extrabold ${qtyColor}">${formatNumber(p.qty)}</span>
+                  <span class="text-xs font-bold text-slate-600">${escapeHtml(p.unit)}</span>
+                </div>
+                <span class="text-[11px] font-bold text-slate-400">حد التنبيه: ${formatNumber(p.min)}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Fast Entrée & Sortie Buttons (Large Touch Targets) -->
+            <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+              <button onclick="openMovementModal('${p.id}', 'in')" class="min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
+                <span class="text-lg leading-none">+</span>
+                <span>دخول (Entrée)</span>
+              </button>
+
+              <button onclick="openMovementModal('${p.id}', 'out')" ${isOut ? 'disabled' : ''} class="min-h-[48px] rounded-2xl ${isOut ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-rose-600 hover:bg-rose-700 active:scale-95 text-white shadow-sm'} font-extrabold text-sm flex items-center justify-center gap-1.5 transition">
+                <span class="text-lg leading-none">-</span>
+                <span>خروج (Sortie)</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDERING MOVEMENT HISTORY ====================
+    function setHistoryFilter(filterType) {
+      currentHistoryFilter = filterType;
+      ['all', 'in', 'out'].forEach(f => {
+        const btn = document.getElementById(`hchip-${f}`);
+        if (f === filterType) {
+          btn.className = 'min-h-[42px] rounded-xl text-xs font-extrabold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'min-h-[42px] rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 transition';
+        }
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const filtered = historyLog.filter(m => {
+        if (currentHistoryFilter === 'all') return true;
+        return m.type === currentHistoryFilter;
+      });
+
+      document.getElementById('history-count-badge').textContent = `${filtered.length} حركة`;
+      const listEl = document.getElementById('history-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 space-y-2">
+            <div class="text-4xl">📋</div>
+            <h3 class="text-sm font-extrabold text-slate-800">مازال ما كاينة حتى حركة مسجلة</h3>
+            <p class="text-xs text-slate-500">أي سلعة دخلات أو خرجات غتبان هنا بالتاريخ والوقت.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(m => {
+        const isIn = m.type === 'in';
+        const badgeClass = isIn ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+        const sign = isIn ? '+' : '-';
+        const label = isIn ? 'دخول (Entrée)' : 'خروج (Sortie)';
+        const aiTag = m.source === 'ai' ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-extrabold">AI ✨</span>` : '';
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${badgeClass}">${label}</span>
+                ${aiTag}
+                <span class="text-[11px] font-semibold text-slate-400">${formatDateTime(m.timestamp)}</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900">${escapeHtml(m.productName)}</div>
+              <div class="text-xs text-slate-500 font-semibold">
+                ${escapeHtml(m.note)} • <span class="text-slate-700">الباقي: ${formatNumber(m.afterQty)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="text-lg font-extrabold ${isIn ? 'text-emerald-600' : 'text-rose-600'}">
+                ${sign}${formatNumber(m.delta)}
+              </span>
+              <button onclick="requestUndoMovement('${m.id}')" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 underline">
+                إلغاء الحركة
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function requestUndoMovement(movId) {
+      const mov = historyLog.find(m => m.id === movId);
+      if (!mov) return;
+
+      openConfirmModal(
+        'إلغاء هاد الحركة',
+        `واش بغيتي تلغي هاد الحركة (${mov.type === 'in' ? '+' : '-'}${mov.delta} لـ ${mov.productName}) وترجع الستوك كيف كان؟`,
+        () => {
+          const prod = products.find(p => p.id === mov.productId);
+          if (prod) {
+            if (mov.type === 'in') {
+              prod.qty = Math.max(0, roundNum(prod.qty - mov.delta));
+            } else {
+              prod.qty = roundNum(prod.qty + mov.delta);
+            }
+          }
+          historyLog = historyLog.filter(m => m.id !== movId);
+          saveDataToStorage();
+          renderAll();
+          showToast('تم إلغاء الحركة وتصحيح الستوك', '↩️');
+        }
+      );
+    }
+
+    // ==================== EXCEL (CSV) EXPORT & JSON BACKUP ====================
+    function openToolsModal() {
+      document.getElementById('tools-modal').classList.remove('hidden');
+    }
+
+    function closeToolsModal() {
+      document.getElementById('tools-modal').classList.add('hidden');
+    }
+
+    function exportStockCSV() {
+      if (products.length === 0) {
+        showToast('الستوك خاوي، ما كاين ما يتصدر!', '⚠️');
+        return;
+      }
+
+      const headers = ['المرجع (Réf)', 'سمية السلعة', 'الكمية الحالية', 'الوحدة', 'حد التنبيه (Stock Min)', 'البلاصة', 'تاريخ الصلاحية (DLC)', 'الحالة'];
+      const rows = products.map(p => {
+        const status = p.qty <= 0 ? 'سالي' : (p.qty <= p.min ? 'قرب يسالي' : 'متوفر');
+        return [
+          p.ref || '-',
+          p.name,
+          p.qty,
+          p.unit,
+          p.min,
+          p.loc || '-',
+          p.dlc || '-',
+          status
+        ];
+      });
+
+      downloadCSVFile(headers, rows, `Stock_Magasin_${getTodayStr()}.csv`);
+      closeToolsModal();
+      showToast('تم تحميل ملف Excel ديال الستوك', '📊');
+    }
+
+    function exportHistoryCSV() {
+      if (historyLog.length === 0) {
+        showToast('سجل الحركات خاوي!', '⚠️');
+        return;
+      }
+
+      const headers = ['التاريخ والوقت', 'العملية', 'سمية السلعة', 'الكمية', 'الوحدة', 'الباقي بعد الحركة', 'ملاحظة'];
+      const rows = historyLog.map(m => [
+        formatDateTime(m.timestamp),
+        m.type === 'in' ? 'دخول (Entrée)' : 'خروج (Sortie)',
+        m.productName,
+        m.type === 'in' ? `+${m.delta}` : `-${m.delta}`,
+        m.unit,
+        m.afterQty,
+        m.note || '-'
+      ]);
+
+      downloadCSVFile(headers, rows, `Mouvements_Stock_${getTodayStr()}.csv`);
+      closeToolsModal();
+      showToast('تم تحميل سجل الحركات Excel', '📋');
+    }
+
+    function downloadCSVFile(headers, rows, filename) {
+      // Add UTF-8 BOM (\uFEFF) so Excel displays Arabic properly without garbled text
+      const escapeCSV = val => `"${String(val).replace(/"/g, '""')}"`;
+      const csvContent = '\uFEFF' + [
+        headers.map(escapeCSV).join(','),
+        ...rows.map(r => r.map(escapeCSV).join(','))
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, filename);
+    }
+
+    function downloadJSONBackup() {
+      const backupObj = {
+        app: 'MagasinierPro',
+        exportedAt: new Date().toISOString(),
+        products,
+        historyLog
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `Backup_Stock_${getTodayStr()}.json`);
+      closeToolsModal();
+      showToast('تم حفظ النسخة الاحتياطية', '💾');
+    }
+
+    function restoreJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.products)) {
+            products = parsed.products;
+            historyLog = Array.isArray(parsed.historyLog) ? parsed.historyLog : [];
+            isDemoActive = false;
+            saveDataToStorage();
+            renderAll();
+            closeToolsModal();
+            showToast('تم استرجاع البيانات بنجاح!', '✅');
+          } else {
+            showToast('هاد الملف ماشي نسخة صحيحة', '❌');
+          }
+        } catch (err) {
+          showToast('خطأ فـ قراءة الملف', '❌');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== AI SETTINGS & API CALL ENGINE ====================
+    function openSettingsModal() {
+      document.getElementById('ai-provider-select').value = localStorage.getItem(STORAGE_KEYS.AI_PROVIDER) || 'gemini';
+      document.getElementById('ai-custom-key').value = localStorage.getItem(STORAGE_KEYS.AI_KEY) || '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveAISettings() {
+      const provider = document.getElementById('ai-provider-select').value;
+      const key = document.getElementById('ai-custom-key').value.trim();
+      localStorage.setItem(STORAGE_KEYS.AI_PROVIDER, provider);
+      localStorage.setItem(STORAGE_KEYS.AI_KEY, key);
+      closeSettingsModal();
+      showToast('تم حفظ إعدادات AI بنجاح', '✨');
+    }
+
+    async function callWarehouseAI(promptText, imageBase64 = null, imageMime = 'image/jpeg') {
+      const provider = localStorage.getItem(STORAGE_KEYS.AI_PROVIDER) || 'gemini';
+      const customKey = localStorage.getItem(STORAGE_KEYS.AI_KEY) || '';
+
+      const stockContext = products.map(p => ({
+        id: p.id,
+        name: p.name,
+        ref: p.ref || '',
+        unit: p.unit,
+        qty: p.qty,
+        min: p.min
+      }));
+
+      const systemPrompt = `You are an expert Moroccan warehouse assistant (AI Magasinier).
+Understand Moroccan Darija, French, and Arabic warehouse terms (Entrée, Sortie, Facture, Bon de Livraison, Bon de Sortie, خنشة, كرطونة, باليت, DLC).
+Current Warehouse Stock JSON:
+${JSON.stringify(stockContext)}
+
+Your task:
+1. Analyze the user's message or uploaded invoice/delivery slip image.
+2. Determine if this is a stock movement/invoice ("actions") or just a question/report ("chat_only").
+3. For each item mentioned or read from the invoice:
+   - "type": "entree" (incoming stock / purchase / Bon de Livraison / دخل) or "sortie" (outgoing stock / sale / client / Bon de Sortie / خرج).
+   - "name": clean product name.
+   - "quantity": numeric quantity (positive number).
+   - "unit": one of "خنشة (Sac)", "كرطونة (Carton)", "باليت (Palette)", "بياسة (Unité)", "كيلو (Kg)", "لتر (Litre)".
+   - "dlc": YYYY-MM-DD if visible on invoice, else "".
+   - "matchedProductId": the exact "id" from Current Warehouse Stock JSON if it matches an existing item, or "" if it is a new item.
+   - "note": short note (e.g. supplier/client name or "فاكتورة AI").
+4. Provide "replyDarija": a short, friendly response in Moroccan Darija explaining what you found or answering the user's question about stock levels.
+
+You MUST return ONLY valid JSON matching this exact structure:
+{
+  "mode": "actions" | "chat_only",
+  "replyDarija": "string",
+  "items": [
+    {
+      "type": "entree" | "sortie",
+      "name": "string",
+      "quantity": 1,
+      "unit": "خنشة (Sac)",
+      "dlc": "",
+      "matchedProductId": "",
+      "note": "string"
+    }
+  ]
+}`;
+
+      // Exponential backoff retry wrapper
+      const fetchWithRetry = async (url, options, retries = 3) => {
+        let delay = 1000;
+        for (let i = 0; i < retries; i++) {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+          if (i === retries - 1) return res;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      };
+
+      if (provider === 'openrouter' && customKey) {
+        const userContent = [{ type: 'text', text: promptText }];
+        if (imageBase64) {
+          userContent.push({
+            type: 'image_url',
+            image_url: { url: `data:${imageMime};base64,${imageBase64}` }
+          });
+        }
+        const response = await fetchWithRetry('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${customKey}`
+          },
+          body: JSON.stringify({
+            model: 'google/gemini-2.5-flash',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userContent }
+            ],
+            response_format: { type: 'json_object' }
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data?.error?.message || 'OpenRouter API Error');
+        const rawText = data.choices?.[0]?.message?.content || '{}';
+        return JSON.parse(rawText.replace(/```json|```/g, '').trim());
+      } else {
+        // Default: Gemini API (uses runtime key when customKey is empty)
+        const apiKey = customKey;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+        const userParts = [{ text: promptText }];
+        if (imageBase64) {
+          userParts.push({
+            inlineData: {
+              mimeType: imageMime,
+              data: imageBase64
+            }
+          });
+        }
+
+        const payload = {
+          contents: [{ role: 'user', parts: userParts }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                mode: { type: 'STRING' },
+                replyDarija: { type: 'STRING' },
+                items: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      type: { type: 'STRING' },
+                      name: { type: 'STRING' },
+                      quantity: { type: 'NUMBER' },
+                      unit: { type: 'STRING' },
+                      dlc: { type: 'STRING' },
+                      matchedProductId: { type: 'STRING' },
+                      note: { type: 'STRING' }
+                    },
+                    required: ['type', 'name', 'quantity', 'unit']
+                  }
+                }
+              },
+              required: ['mode', 'replyDarija', 'items']
+            }
+          }
+        };
+
+        const response = await fetchWithRetry(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result?.error?.message || 'تأكد من مفتاح API فـ الإعدادات ⚙️');
+        }
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        return JSON.parse(text);
+      }
+    }
+
+    // ==================== INVOICE SCANNER LOGIC ====================
+    function handleInvoiceImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Compress/resize image via canvas so mobile camera photos upload fast
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          currentInvoiceBase64 = dataUrl.split(',')[1];
+          currentInvoiceMime = 'image/jpeg';
+
+          document.getElementById('scanner-img-preview').src = dataUrl;
+          document.getElementById('scanner-preview-box').classList.remove('hidden');
+          analyzeCurrentInvoice();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function analyzeCurrentInvoice() {
+      if (!currentInvoiceBase64) return;
+
+      const overlay = document.getElementById('scanner-loading-overlay');
+      const resultContainer = document.getElementById('scanner-result-container');
+      overlay.classList.remove('hidden');
+      resultContainer.innerHTML = '';
+
+      try {
+        const aiRes = await callWarehouseAI(
+          'اقرا هاد الفاكتورة أو Bon de Livraison / Bon de Sortie واستخرج كاع السلع والكميات والوحدات واش دخول (entree) أو خروج (sortie).',
+          currentInvoiceBase64,
+          currentInvoiceMime
+        );
+
+        overlay.classList.add('hidden');
+
+        if (aiRes.items && aiRes.items.length > 0) {
+          pendingAIProposal = {
+            target: 'scanner',
+            replyDarija: aiRes.replyDarija,
+            items: aiRes.items.map((it, idx) => ({
+              uid: 'ai-item-' + idx,
+              type: it.type === 'sortie' ? 'sortie' : 'entree',
+              name: it.name || 'سلعة جديدة',
+              quantity: Math.max(0.01, Number(it.quantity) || 1),
+              unit: it.unit || 'خنشة (Sac)',
+              dlc: it.dlc || '',
+              matchedProductId: products.some(p => p.id === it.matchedProductId) ? it.matchedProductId : '',
+              note: it.note || 'سكان فاكتورة AI'
+            }))
+          };
+          renderAIProposalCard('scanner-result-container');
+        } else {
+          resultContainer.innerHTML = `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 font-bold leading-relaxed">
+              ${escapeHtml(aiRes.replyDarija || 'ما بانوش سلع واضحين فـ هاد الصورة، عاود صورها فـ الضو.')}
+            </div>
+          `;
+        }
+      } catch (err) {
+        overlay.classList.add('hidden');
+        resultContainer.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-800 font-bold space-y-2">
+            <div>⚠️ وقع خطأ فـ التحليل: ${escapeHtml(err.message)}</div>
+            <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">
+              فتح إعدادات AI ⚙️
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function resetScanner() {
+      currentInvoiceBase64 = null;
+      document.getElementById('scanner-preview-box').classList.add('hidden');
+      document.getElementById('scanner-result-container').innerHTML = '';
+    }
+
+    // ==================== AI CHAT & NATURAL COMMANDS LOGIC ====================
+    function clearAIChat() {
+      document.getElementById('ai-chat-feed').innerHTML = `
+        <div class="bg-slate-100 rounded-2xl rounded-tr-none p-3 text-xs text-slate-800 font-semibold leading-relaxed">
+          تم مسح المحادثة. شنو باغي تدخل أو تخرج دابا؟
+        </div>
+      `;
+      document.getElementById('chat-result-container').innerHTML = '';
+    }
+
+    function sendQuickAICommand(cmd) {
+      document.getElementById('ai-chat-input').value = cmd;
+      processAIChatCommand(cmd);
+    }
+
+    function handleAIChatSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processAIChatCommand(text);
+    }
+
+    async function processAIChatCommand(userText) {
+      const feed = document.getElementById('ai-chat-feed');
+      const resultContainer = document.getElementById('chat-result-container');
+      const sendBtn = document.getElementById('ai-chat-send-btn');
+
+      // Append User Bubble
+      feed.innerHTML += `
+        <div class="flex justify-end">
+          <div class="bg-indigo-600 text-white rounded-2xl rounded-tl-none px-3.5 py-2.5 text-xs font-bold max-w-[85%] shadow-xs">
+            ${escapeHtml(userText)}
+          </div>
+        </div>
+      `;
+
+      // Append Thinking Bubble
+      const loadingId = 'ai-loading-' + Date.now();
+      feed.innerHTML += `
+        <div id="${loadingId}" class="flex justify-start">
+          <div class="bg-slate-100 text-slate-600 rounded-2xl rounded-tr-none px-3.5 py-2.5 text-xs font-bold animate-pulse">
+            جاري الفهم والمعالجة... ✨
+          </div>
+        </div>
+      `;
+      feed.scrollTop = feed.scrollHeight;
+      sendBtn.disabled = true;
+
+      try {
+        const aiRes = await callWarehouseAI(userText);
+        document.getElementById(loadingId)?.remove();
+
+        feed.innerHTML += `
+          <div class="flex justify-start">
+            <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tr-none px-3.5 py-2.5 text-xs font-semibold max-w-[90%] leading-relaxed">
+              ${escapeHtml(aiRes.replyDarija || 'تم!')}
+            </div>
+          </div>
+        `;
+        feed.scrollTop = feed.scrollHeight;
+
+        if (aiRes.mode === 'actions' && aiRes.items && aiRes.items.length > 0) {
+          pendingAIProposal = {
+            target: 'chat',
+            replyDarija: aiRes.replyDarija,
+            items: aiRes.items.map((it, idx) => ({
+              uid: 'chat-item-' + idx,
+              type: it.type === 'sortie' ? 'sortie' : 'entree',
+              name: it.name || 'سلعة',
+              quantity: Math.max(0.01, Number(it.quantity) || 1),
+              unit: it.unit || 'خنشة (Sac)',
+              dlc: it.dlc || '',
+              matchedProductId: products.some(p => p.id === it.matchedProductId) ? it.matchedProductId : '',
+              note: it.note || 'أمر صوتي/نصي AI'
+            }))
+          };
+          renderAIProposalCard('chat-result-container');
+        } else {
+          resultContainer.innerHTML = '';
+        }
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        feed.innerHTML += `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-xs text-rose-800 font-bold">
+            ⚠️ ${escapeHtml(err.message)} — <button onclick="openSettingsModal()" class="underline">الإعدادات ⚙️</button>
+          </div>
+        `;
+      } finally {
+        sendBtn.disabled = false;
+        feed.scrollTop = feed.scrollHeight;
+      }
+    }
+
+    // ==================== EDITABLE PREVIEW & CONFIRMATION CARD ====================
+    function renderAIProposalCard(containerId) {
+      const container = document.getElementById(containerId);
+      if (!pendingAIProposal || !pendingAIProposal.items.length) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const productOptionsHtml = products.map(p =>
+        `<option value="${p.id}">ربط مع: ${escapeHtml(p.name)} (${formatNumber(p.qty)})</option>`
+      ).join('');
+
+      const rowsHtml = pendingAIProposal.items.map((item, idx) => {
+        const isEntree = item.type === 'entree';
+        return `
+          <div class="bg-slate-50 rounded-2xl p-3 border ${isEntree ? 'border-emerald-200' : 'border-rose-200'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <!-- Toggle Entree / Sortie -->
+              <button type="button" onclick="toggleProposalItemType(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${isEntree ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                ${isEntree ? '+ دخول (Entrée)' : '- خروج (Sortie)'} 🔄
+              </button>
+
+              <button type="button" onclick="removeProposalItem(${idx})" class="text-xs font-bold text-slate-400 hover:text-rose-600 px-1.5">
+                حذف ✕
+              </button>
+            </div>
+
+            <!-- Item Name & Quantity -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-bold text-slate-500">سمية السلعة</label>
+                <input type="text" value="${escapeHtml(item.name)}" onchange="updateProposalField(${idx}, 'name', this.value)" class="w-full h-9 px-2.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-slate-900">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500">الكمية</label>
+                <input type="number" step="any" min="0.01" value="${item.quantity}" onchange="updateProposalField(${idx}, 'quantity', parseFloat(this.value) || 1)" class="w-full h-9 px-2 rounded-xl bg-white border border-slate-300 text-sm font-extrabold text-center text-slate-900">
+              </div>
+            </div>
+
+            <!-- Link to Existing Product or Create New -->
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">الربط مع الستوك</label>
+              <select onchange="updateProposalField(${idx}, 'matchedProductId', this.value)" class="w-full h-9 px-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800">
+                <option value="" ${!item.matchedProductId ? 'selected' : ''}>✨ إنشاء كـ سلعة جديدة فـ الستوك</option>
+                ${products.map(p => `<option value="${p.id}" ${item.matchedProductId === p.id ? 'selected' : ''}>🔗 تحديث: ${escapeHtml(p.name)} (الحالي: ${formatNumber(p.qty)})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-4 border-2 border-indigo-500 shadow-md space-y-3 animate-slide-up">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-indigo-700">✨ راجع العمليات قبل التأكيد (${pendingAIProposal.items.length})</span>
+            <button type="button" onclick="cancelAIProposal()" class="text-xs font-bold text-slate-400">إلغاء</button>
+          </div>
+
+          <div class="space-y-2.5 max-h-80 overflow-y-auto">
+            ${rowsHtml}
+          </div>
+
+          <button type="button" onclick="applyAIProposal()" class="w-full min-h-[50px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-sm shadow-md transition">
+            ✅ تأكيد وتحديث الستوك دابا
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleProposalItemType(idx) {
+      if (!pendingAIProposal) return;
+      const item = pendingAIProposal.items[idx];
+      item.type = item.type === 'entree' ? 'sortie' : 'entree';
+      renderAIProposalCard(pendingAIProposal.target === 'scanner' ? 'scanner-result-container' : 'chat-result-container');
+    }
+
+    function updateProposalField(idx, field, val) {
+      if (!pendingAIProposal) return;
+      pendingAIProposal.items[idx][field] = val;
+    }
+
+    function removeProposalItem(idx) {
+      if (!pendingAIProposal) return;
+      pendingAIProposal.items.splice(idx, 1);
+      renderAIProposalCard(pendingAIProposal.target === 'scanner' ? 'scanner-result-container' : 'chat-result-container');
+    }
+
+    function cancelAIProposal() {
+      if (!pendingAIProposal) return;
+      const cid = pendingAIProposal.target === 'scanner' ? 'scanner-result-container' : 'chat-result-container';
+      document.getElementById(cid).innerHTML = '';
+      pendingAIProposal = null;
+    }
+
+    function applyAIProposal() {
+      if (!pendingAIProposal || !pendingAIProposal.items.length) return;
+
+      let appliedCount = 0;
+
+      pendingAIProposal.items.forEach(item => {
+        const qtyVal = Math.max(0.01, Number(item.quantity) || 0);
+        const isEntree = item.type === 'entree';
+
+        if (item.matchedProductId) {
+          const prod = products.find(p => p.id === item.matchedProductId);
+          if (prod) {
+            if (isEntree) {
+              prod.qty = roundNum(prod.qty + qtyVal);
+            } else {
+              prod.qty = Math.max(0, roundNum(prod.qty - qtyVal));
+            }
+            if (item.dlc) prod.dlc = item.dlc;
+
+            historyLog.unshift({
+              id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              productId: prod.id,
+              productName: prod.name,
+              unit: prod.unit,
+              type: isEntree ? 'in' : 'out',
+              delta: qtyVal,
+              afterQty: prod.qty,
+              note: item.note || 'تحديث بالـ AI',
+              source: 'ai',
+              timestamp: new Date().toISOString()
+            });
+            appliedCount++;
+          }
+        } else {
+          // Create new product in stock
+          const newId = 'prod-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          const initialQty = isEntree ? qtyVal : 0;
+          products.unshift({
+            id: newId,
+            name: item.name,
+            ref: '',
+            unit: item.unit || 'خنشة (Sac)',
+            qty: initialQty,
+            min: 5,
+            loc: '',
+            dlc: item.dlc || ''
+          });
+
+          historyLog.unshift({
+            id: 'mov-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            productId: newId,
+            productName: item.name,
+            unit: item.unit || 'خنشة (Sac)',
+            type: isEntree ? 'in' : 'out',
+            delta: qtyVal,
+            afterQty: initialQty,
+            note: item.note || 'إضافة جديدة بالـ AI',
+            source: 'ai',
+            timestamp: new Date().toISOString()
+          });
+          appliedCount++;
+        }
+      });
+
+      saveDataToStorage();
+      cancelAIProposal();
+      renderAll();
+      showToast(`تم تحديث ${appliedCount} عمليات فـ الستوك بنجاح!`, '🎉');
+      switchTab('inventory');
+    }
+
+    // ==================== CONFIRMATION MODAL & HELPERS ====================
+    function openConfirmModal(title, message, onYesCallback) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmAction = onYesCallback;
+      document.getElementById('confirm-yes-btn').onclick = () => {
+        if (pendingConfirmAction) pendingConfirmAction();
+        closeConfirmModal();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function formatNumber(num) {
+      const n = Number(num) || 0;
+      return Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function roundNum(num) {
+      return Math.round(num * 100) / 100;
+    }
+
+    function getDaysUntil(dateStr) {
+      const target = new Date(dateStr);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateTime(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const hours = String(d.getHours()).padStart(2, '0');
+        const mins = String(d.getMinutes()).padStart(2, '0');
+        return `${day}/${month} - ${hours}:${mins}`;
+      } catch {
+        return '';
+      }
+    }
+
+    function getTodayStr() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>ml>
+```
